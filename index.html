@@ -202,6 +202,8 @@
       text-transform: uppercase;
     }
 
+    .location-label { margin-top: 20px; }
+
     .email-field {
       position: relative;
       width: min(100%, 370px);
@@ -210,6 +212,17 @@
     }
 
     .email-field .date-input { width: 100%; }
+
+    .custom-location-field[hidden] { display: none; }
+
+    .maps-link {
+      position: relative;
+      margin: 10px auto 0;
+      color: var(--teal-dark);
+      font-size: .82rem;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
 
     .privacy-note {
       margin: 8px 0 0;
@@ -305,6 +318,26 @@
       font: 600 clamp(1.2rem, 3vw, 1.8rem) Georgia, "Times New Roman", serif;
     }
 
+    .cert-location-label {
+      position: relative;
+      margin: 20px 0 6px;
+      color: #ad7b21;
+      font-size: .67rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .cert-location {
+      position: relative;
+      max-width: 90%;
+      margin: 0;
+      color: var(--teal-dark);
+      font: 600 clamp(1.05rem, 2.5vw, 1.5rem) Georgia, "Times New Roman", serif;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
     .seal {
       display: grid;
       width: 76px;
@@ -346,6 +379,99 @@
 
     .email-status[data-state="error"] { color: #a64e32; }
     .email-status[data-state="success"] { color: #39745d; }
+
+    .success-dialog {
+      width: min(440px, calc(100% - 32px));
+      max-width: none;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 30px;
+      background: transparent;
+    }
+
+    .success-dialog::backdrop {
+      background: rgba(31, 55, 66, .52);
+      backdrop-filter: blur(5px);
+    }
+
+    .success-card {
+      position: relative;
+      overflow: hidden;
+      padding: 36px 28px 30px;
+      border: 2px solid rgba(49, 139, 137, .45);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255, 239, 191, .9), transparent 44%),
+        #fff;
+      box-shadow: 0 24px 70px rgba(27, 55, 65, .25);
+      text-align: center;
+    }
+
+    .success-photo {
+      display: block;
+      position: relative;
+      width: clamp(130px, 42vw, 190px);
+      max-height: 270px;
+      margin: 0 auto 12px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 12px rgba(36, 70, 79, .18));
+    }
+
+    .success-sparkle {
+      position: absolute;
+      color: #d3a33c;
+      font-size: 1.35rem;
+      animation: sparkle-twinkle 1s ease-in-out infinite alternate;
+    }
+
+    .success-sparkle-left { top: 22px; left: 26px; }
+    .success-sparkle-right { top: 48px; right: 24px; animation-delay: .35s; }
+
+    .success-kicker {
+      margin: 0 0 8px;
+      color: #ad7b21;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+    }
+
+    .success-title {
+      margin: 0;
+      color: #243f4c;
+      font: 600 clamp(1.8rem, 7vw, 2.3rem) Georgia, "Times New Roman", serif;
+    }
+
+    .success-copy {
+      margin: 12px auto 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .success-dialog[open] .success-card {
+      animation: success-pop .55s cubic-bezier(.2, 1.4, .45, 1) both;
+    }
+
+    .success-dialog[open] .success-photo {
+      animation: photo-pop .78s .08s cubic-bezier(.2, 1.4, .45, 1) both;
+    }
+
+    @keyframes success-pop {
+      from { opacity: 0; transform: translateY(18px) scale(.72); }
+      70% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes photo-pop {
+      from { opacity: 0; transform: translateY(28px) scale(.55) rotate(-6deg); }
+      72% { opacity: 1; transform: translateY(-7px) scale(1.04) rotate(2deg); }
+      to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+
+    @keyframes sparkle-twinkle {
+      from { opacity: .45; transform: scale(.75) rotate(-12deg); }
+      to { opacity: 1; transform: scale(1.15) rotate(12deg); }
+    }
 
     .image-save-panel {
       position: relative;
@@ -443,6 +569,36 @@
       <p class="screen-description">Choose a day and add your email if you’d like the date details sent. You can make your pass either way.</p>
       <label class="field-label" for="date-picker">Hangout date</label>
       <input class="date-input" id="date-picker" type="date" required>
+      <label class="field-label location-label" for="location-picker">Where should we meet?</label>
+      <select class="date-input" id="location-picker" required>
+        <option value="" selected disabled>Choose a place</option>
+        <optgroup label="Fast food in Tabuk City">
+          <option value="McDonald's — Brgy Bulanao">McDonald's — Brgy Bulanao</option>
+          <option value="Jollibee Tabuk City — Kalinga-Cagayan Rd">Jollibee Tabuk City — Kalinga-Cagayan Rd</option>
+          <option value="Mang Inasal — Provincial Road">Mang Inasal — Provincial Road</option>
+          <option value="Bonchon — Kalinga-Cagayan Rd">Bonchon — Kalinga-Cagayan Rd</option>
+          <option value="Chowking — CC6W+VJG">Chowking — CC6W+VJG</option>
+          <option value="Franks and Burger — CC9V+Q4G">Franks and Burger — CC9V+Q4G</option>
+        </optgroup>
+        <optgroup label="Other local food spots">
+          <option value="PoPo's Restaurant & Cafe">PoPo's Restaurant &amp; Cafe</option>
+          <option value="Alberto's Pizzeria and Ristorante">Alberto's Pizzeria and Ristorante</option>
+          <option value="Kusina Ni Betchay">Kusina Ni Betchay</option>
+          <option value="My BesTea Food Hub">My BesTea Food Hub</option>
+          <option value="The Coffee House">The Coffee House</option>
+          <option value="Chali's Grill">Chali's Grill</option>
+          <option value="Tabuk Restaurant">Tabuk Restaurant</option>
+          <option value="Pan-aw Restaurant">Pan-aw Restaurant</option>
+          <option value="Tinuno Foods">Tinuno Foods</option>
+          <option value="Mantash Bistro Indian Restaurant">Mantash Bistro Indian Restaurant</option>
+        </optgroup>
+        <option value="custom">Custom location…</option>
+      </select>
+      <div class="email-field custom-location-field" id="custom-location-field" hidden>
+        <label class="field-label" for="custom-location">Your custom location</label>
+        <input class="date-input" id="custom-location" type="text" maxlength="100" placeholder="Enter a place or address">
+      </div>
+      <a class="maps-link" href="https://www.google.com/maps/search/restaurants+in+Tabuk+City,+Kalinga,+Philippines/" target="_blank" rel="noopener noreferrer">Browse or check current listings on Google Maps ↗</a>
       <div class="email-field">
         <label class="field-label" for="recipient-email">Your email (optional)</label>
         <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
@@ -462,6 +618,8 @@
         <h2 class="screen-title cert-title" id="certificate-title" tabindex="-1">The Official Hangout Pass</h2>
         <p class="cert-copy">This pass confirms a fun day out with a friend<br>has been planned for</p>
         <p class="cert-date" id="certificate-date"></p>
+        <p class="cert-location-label">Meet-up spot</p>
+        <p class="cert-location" id="certificate-location"></p>
         <div class="seal" aria-label="Friend pass sealed">✦</div>
       </section>
       <div class="screen-actions">
@@ -484,6 +642,18 @@
     </section>
   </main>
 
+  <dialog class="success-dialog" id="success-dialog" aria-labelledby="success-title">
+    <div class="success-card">
+      <span class="success-sparkle success-sparkle-left" aria-hidden="true">✦</span>
+      <span class="success-sparkle success-sparkle-right" aria-hidden="true">✧</span>
+      <img class="success-photo" src="./success-photo.png" alt="A smiling person resting their face in their hands">
+      <p class="success-kicker">GOOD NEWS!</p>
+      <h2 class="success-title" id="success-title">Yay, it’s sent!</h2>
+      <p class="success-copy">Your date details are on their way. Thanks for making this plan official!</p>
+      <button class="button button-yes" id="close-success" type="button" autofocus>Yay! ✨</button>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     const emailServiceId = "service_hftoho8";
@@ -495,11 +665,16 @@
     const dateScreen = document.querySelector("#date-screen");
     const certificateScreen = document.querySelector("#certificate-screen");
     const datePicker = document.querySelector("#date-picker");
+    const locationPicker = document.querySelector("#location-picker");
+    const customLocationField = document.querySelector("#custom-location-field");
+    const customLocationInput = document.querySelector("#custom-location");
     const recipientEmail = document.querySelector("#recipient-email");
     const dateHint = document.querySelector("#date-hint");
     const certificateDate = document.querySelector("#certificate-date");
+    const certificateLocation = document.querySelector("#certificate-location");
     const emailButton = document.querySelector("#email-button");
     const emailStatus = document.querySelector("#email-status");
+    const successDialog = document.querySelector("#success-dialog");
     const downloadButton = document.querySelector("#download-button");
     const downloadStatus = document.querySelector("#download-status");
     const imageSavePanel = document.querySelector("#image-save-panel");
@@ -530,6 +705,13 @@
 
     datePicker.min = localDateString(new Date());
 
+    locationPicker.addEventListener("change", () => {
+      const isCustomLocation = locationPicker.value === "custom";
+      customLocationField.hidden = !isCustomLocation;
+      customLocationInput.required = isCustomLocation;
+      dateHint.textContent = "";
+    });
+
     yesButton.addEventListener("click", () => {
       hint.textContent = "";
       dateHint.textContent = "";
@@ -554,6 +736,21 @@
         return;
       }
 
+      const selectedLocation = locationPicker.value === "custom"
+        ? customLocationInput.value.trim()
+        : locationPicker.value;
+      if (!selectedLocation) {
+        dateHint.textContent = locationPicker.value === "custom"
+          ? "Add your custom meet-up spot to make the pass."
+          : "Choose a meet-up spot or enter a custom location.";
+        if (locationPicker.value === "custom") {
+          customLocationInput.focus({ preventScroll: true });
+        } else {
+          locationPicker.focus({ preventScroll: true });
+        }
+        return;
+      }
+
       const chosenDate = new Date(`${datePicker.value}T12:00:00`);
       certificateDate.textContent = new Intl.DateTimeFormat(undefined, {
         weekday: "long",
@@ -561,6 +758,7 @@
         day: "numeric",
         year: "numeric"
       }).format(chosenDate);
+      certificateLocation.textContent = selectedLocation;
       dateHint.textContent = "";
       emailStatus.textContent = "";
       emailStatus.dataset.state = "";
@@ -583,7 +781,7 @@
     });
 
     function getEmailKey() {
-      return `${datePicker.value}|${recipientEmail.value.trim().toLowerCase()}`;
+      return `${datePicker.value}|${certificateLocation.textContent}|${recipientEmail.value.trim().toLowerCase()}`;
     }
 
     function setAlreadySentMessage() {
@@ -628,13 +826,13 @@
         await window.emailjs.send(
           emailServiceId,
           emailTemplateId,
-          { date: certificateDate.textContent, to_email: emailValue },
+          {
+            date: `${certificateDate.textContent}\nMeet-up spot: ${certificateLocation.textContent}`,
+            location: certificateLocation.textContent,
+            to_email: emailValue
+          },
           { publicKey: emailPublicKey }
         );
-        lastSentKey = emailKey;
-        emailStatus.dataset.state = "success";
-        emailStatus.textContent = "Yay! Date details sent — thanks for making this plan official! Check your inbox. 💌";
-        emailButton.hidden = true;
       } catch (error) {
         console.error("EmailJS send failed:", error);
         emailStatus.dataset.state = "error";
@@ -642,13 +840,28 @@
         emailButton.hidden = false;
         emailButton.disabled = false;
         emailButton.textContent = "Try email again";
+        return;
       } finally {
         activeEmailRequest = false;
       }
+
+      lastSentKey = emailKey;
+      emailStatus.dataset.state = "success";
+      emailStatus.textContent = "Yay! Date details sent — thanks for making this plan official! Check your inbox. 💌";
+      emailButton.hidden = true;
+      successDialog.showModal();
     }
 
     emailButton.addEventListener("click", () => {
-      void sendPassEmail(false);
+      void sendPassEmail();
+    });
+
+    document.querySelector("#close-success").addEventListener("click", () => {
+      successDialog.close();
+    });
+
+    successDialog.addEventListener("close", () => {
+      downloadButton.focus({ preventScroll: true });
     });
 
     function roundedRect(context, x, y, width, height, radius) {
@@ -713,21 +926,47 @@
       context.font = "600 44px Georgia, serif";
       context.fillText(certificateDate.textContent, 800, 650);
 
+      context.fillStyle = "#ad7b21";
+      context.font = "700 26px 'Segoe UI', sans-serif";
+      context.fillText("MEET-UP SPOT", 800, 710);
+
+      context.fillStyle = "#226e72";
+      context.font = "600 36px Georgia, serif";
+      const locationWords = certificateLocation.textContent.trim().split(/\s+/);
+      const locationLines = [];
+      let locationLine = "";
+      locationWords.forEach((word) => {
+        const candidate = locationLine ? `${locationLine} ${word}` : word;
+        if (locationLine && context.measureText(candidate).width > 1250) {
+          locationLines.push(locationLine);
+          locationLine = word;
+        } else {
+          locationLine = candidate;
+        }
+      });
+      if (locationLine) locationLines.push(locationLine);
+      if (locationLines.length > 2) {
+        locationLines[1] = `${locationLines[1].slice(0, 38)}…`;
+      }
+      locationLines.slice(0, 2).forEach((line, index) => {
+        context.fillText(line, 800, 755 + index * 40, 1250);
+      });
+
       context.fillStyle = "#e8b95b";
       context.beginPath();
-      context.arc(800, 810, 76, 0, Math.PI * 2);
+      context.arc(800, 875, 76, 0, Math.PI * 2);
       context.fill();
       context.fillStyle = "#318b89";
       context.beginPath();
-      context.arc(800, 810, 65, 0, Math.PI * 2);
+      context.arc(800, 875, 65, 0, Math.PI * 2);
       context.fill();
       context.fillStyle = "#ffffff";
       context.font = "42px Georgia, serif";
-      context.fillText("✦", 800, 810);
+      context.fillText("✦", 800, 875);
 
       context.fillStyle = "#637789";
       context.font = "700 24px 'Segoe UI', sans-serif";
-      context.fillText("GOOD HANGS  •  GREAT MEMORIES", 800, 955);
+      context.fillText("GOOD HANGS  •  GREAT MEMORIES", 800, 990);
 
       return canvas;
     }
