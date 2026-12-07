@@ -224,6 +224,20 @@
       text-underline-offset: 3px;
     }
 
+    .wheel-trigger {
+      position: relative;
+      margin: 7px auto 0;
+      padding: 4px 8px;
+      border: 0;
+      color: var(--teal-dark);
+      background: transparent;
+      font: 700 .83rem "Segoe UI", "Trebuchet MS", sans-serif;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .wheel-trigger:hover { color: var(--teal); }
+
     .privacy-note {
       margin: 8px 0 0;
       color: var(--muted);
@@ -456,6 +470,176 @@
       animation: photo-pop .78s .08s cubic-bezier(.2, 1.4, .45, 1) both;
     }
 
+    .wheel-dialog {
+      width: min(720px, calc(100% - 24px));
+      max-width: none;
+      max-height: calc(100dvh - 24px);
+      padding: 0;
+      overflow-y: auto;
+      border: 0;
+      background: transparent;
+    }
+
+    .wheel-dialog::backdrop {
+      background: rgba(31, 55, 66, .52);
+      backdrop-filter: blur(5px);
+    }
+
+    .wheel-card {
+      padding: clamp(20px, 4vw, 32px);
+      border: 2px solid rgba(49, 139, 137, .45);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255, 239, 191, .78), transparent 42%),
+        #fff;
+      box-shadow: 0 24px 70px rgba(27, 55, 65, .25);
+    }
+
+    .wheel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .wheel-heading { text-align: left; }
+
+    .wheel-title {
+      margin: 0;
+      color: #243f4c;
+      font: 600 clamp(1.6rem, 5vw, 2.2rem) Georgia, "Times New Roman", serif;
+    }
+
+    .wheel-description {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .wheel-close {
+      display: grid;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #526371;
+      background: #eaf0f2;
+      font-size: 1.5rem;
+    }
+
+    .wheel-close:hover { background: #dce7ea; }
+
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr);
+      align-items: center;
+      gap: 22px;
+      margin-top: 20px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(100%, 300px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      z-index: 1;
+      top: -7px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-top: 28px solid #d98b59;
+      border-right: 14px solid transparent;
+      border-left: 14px solid transparent;
+      filter: drop-shadow(0 3px 2px rgba(36, 55, 70, .2));
+      transform: translateX(-50%);
+    }
+
+    .wheel-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 8px 22px rgba(36, 70, 79, .18);
+      transition: transform 4.3s cubic-bezier(.12, .68, .18, 1);
+    }
+
+    .wheel-options { text-align: left; }
+
+    .wheel-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--teal-dark);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .wheel-textarea {
+      display: block;
+      width: 100%;
+      min-height: 180px;
+      padding: 12px 14px;
+      border: 1px solid #cbdde1;
+      border-radius: 14px;
+      color: var(--ink);
+      background: #fff;
+      font: .9rem/1.5 "Segoe UI", "Trebuchet MS", sans-serif;
+      resize: vertical;
+    }
+
+    .wheel-textarea:focus-visible,
+    .wheel-close:focus-visible,
+    .wheel-trigger:focus-visible {
+      outline: 3px solid #397f89;
+      outline-offset: 3px;
+    }
+
+    .wheel-help {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: .77rem;
+      line-height: 1.45;
+    }
+
+    .wheel-hint {
+      min-height: 20px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .wheel-hint[data-state="error"] { color: #a64e32; }
+
+    .wheel-result {
+      min-height: 24px;
+      margin: 18px 0 12px;
+      color: var(--teal-dark);
+      font-weight: 750;
+      text-align: center;
+    }
+
+    .wheel-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .wheel-actions .button:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
     @keyframes success-pop {
       from { opacity: 0; transform: translateY(18px) scale(.72); }
       70% { opacity: 1; transform: translateY(-4px) scale(1.04); }
@@ -535,6 +719,16 @@
       .certificate { min-height: 430px; padding: 54px 25px; border-radius: 22px; }
       .image-save-actions { flex-direction: column; }
       .image-save-actions .button { width: 100%; }
+      .wheel-dialog {
+        width: calc(100% - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+      .wheel-card { padding: 20px 16px; }
+      .wheel-layout { grid-template-columns: 1fr; gap: 14px; }
+      .wheel-stage { width: min(100%, 250px); }
+      .wheel-textarea { min-height: 120px; }
+      .wheel-actions { flex-direction: column; }
+      .wheel-actions .button { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -573,11 +767,12 @@
       <select class="date-input" id="location-picker" required>
         <option value="" selected disabled>Choose a place</option>
         <optgroup label="Fast food in Tabuk City">
-          <option value="McDonald's — Brgy Bulanao">McDonald's — Brgy Bulanao</option>
           <option value="Jollibee Tabuk City — Kalinga-Cagayan Rd">Jollibee Tabuk City — Kalinga-Cagayan Rd</option>
-          <option value="Mang Inasal — Provincial Road">Mang Inasal — Provincial Road</option>
-          <option value="Bonchon — Kalinga-Cagayan Rd">Bonchon — Kalinga-Cagayan Rd</option>
+          <option value="McDonald's — Brgy Bulanao">McDonald's — Brgy Bulanao</option>
           <option value="Chowking — CC6W+VJG">Chowking — CC6W+VJG</option>
+          <option value="Bonchon — Kalinga-Cagayan Rd">Bonchon — Kalinga-Cagayan Rd</option>
+          <option value="KFC">KFC</option>
+          <option value="Mang Inasal — Provincial Road">Mang Inasal — Provincial Road</option>
           <option value="Franks and Burger — CC9V+Q4G">Franks and Burger — CC9V+Q4G</option>
         </optgroup>
         <optgroup label="Other local food spots">
@@ -599,6 +794,7 @@
         <input class="date-input" id="custom-location" type="text" maxlength="100" placeholder="Enter a place or address">
       </div>
       <a class="maps-link" href="https://www.google.com/maps/search/restaurants+in+Tabuk+City,+Kalinga,+Philippines/" target="_blank" rel="noopener noreferrer">Browse or check current listings on Google Maps ↗</a>
+      <button class="wheel-trigger" id="open-place-wheel" type="button">Can't decide? Spin the place wheel 🎡</button>
       <div class="email-field">
         <label class="field-label" for="recipient-email">Your email (optional)</label>
         <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
@@ -624,7 +820,7 @@
       </section>
       <div class="screen-actions">
         <button class="button back-button" id="back-to-date" type="button">← Change date</button>
-        <button class="button email-button" id="email-button" type="button">Email date details</button>
+        <button class="button email-button" id="email-button" type="button">Send our hangout plan to my inbox 💌</button>
         <button class="button download-button" id="download-button" type="button">Save pass as PNG</button>
         <p class="email-status" id="email-status" role="status" aria-live="polite"></p>
         <p class="email-status" id="download-status" role="status" aria-live="polite"></p>
@@ -654,6 +850,36 @@
     </div>
   </dialog>
 
+  <dialog class="wheel-dialog" id="place-wheel-dialog" aria-labelledby="wheel-title">
+    <div class="wheel-card">
+      <div class="wheel-header">
+        <div class="wheel-heading">
+          <p class="success-kicker">LET'S MAKE IT A SURPRISE</p>
+          <h2 class="wheel-title" id="wheel-title">Let the wheel pick!</h2>
+        </div>
+        <button class="wheel-close" id="close-place-wheel" type="button" aria-label="Close place wheel">×</button>
+      </div>
+      <p class="wheel-description">Edit the places below—one per line—then spin. The chosen spot will go straight onto your hangout pass.</p>
+      <div class="wheel-layout">
+        <div class="wheel-stage" aria-hidden="true">
+          <div class="wheel-pointer"></div>
+          <canvas class="wheel-canvas" id="place-wheel-canvas" width="420" height="420"></canvas>
+        </div>
+        <div class="wheel-options">
+          <label class="wheel-label" for="wheel-choices">Places in the wheel</label>
+          <textarea class="wheel-textarea" id="wheel-choices" rows="7" aria-describedby="wheel-help"></textarea>
+          <p class="wheel-help" id="wheel-help">Use 2–20 places, one per line. You can add, remove, or replace these suggestions.</p>
+          <p class="wheel-hint" id="wheel-hint" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="wheel-result" id="wheel-result" role="status" aria-live="polite">Ready when you are!</p>
+      <div class="wheel-actions">
+        <button class="button download-button" id="spin-place-wheel" type="button">Spin the wheel 🎡</button>
+        <button class="button button-yes" id="use-wheel-place" type="button" hidden disabled>Use this place</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     const emailServiceId = "service_hftoho8";
@@ -675,6 +901,15 @@
     const emailButton = document.querySelector("#email-button");
     const emailStatus = document.querySelector("#email-status");
     const successDialog = document.querySelector("#success-dialog");
+    const wheelDialog = document.querySelector("#place-wheel-dialog");
+    const wheelTrigger = document.querySelector("#open-place-wheel");
+    const wheelChoicesInput = document.querySelector("#wheel-choices");
+    const wheelCanvas = document.querySelector("#place-wheel-canvas");
+    const wheelContext = wheelCanvas.getContext("2d");
+    const wheelHint = document.querySelector("#wheel-hint");
+    const wheelResult = document.querySelector("#wheel-result");
+    const wheelSpinButton = document.querySelector("#spin-place-wheel");
+    const wheelUseButton = document.querySelector("#use-wheel-place");
     const downloadButton = document.querySelector("#download-button");
     const downloadStatus = document.querySelector("#download-status");
     const imageSavePanel = document.querySelector("#image-save-panel");
@@ -689,6 +924,10 @@
     let lastSentKey = "";
     let passImageFile = null;
     let passImageUrl = "";
+    let wheelRotation = 0;
+    let wheelSpinning = false;
+    let selectedWheelPlace = "";
+    let wheelFinishTimer = 0;
 
     const showScreen = (screen) => {
       [inviteScreen, dateScreen, certificateScreen].forEach((item) => {
@@ -704,6 +943,197 @@
     };
 
     datePicker.min = localDateString(new Date());
+
+    wheelChoicesInput.value = Array.from(locationPicker.options)
+      .filter((option) => option.value && option.value !== "custom")
+      .map((option) => option.value)
+      .join("\n");
+    updateWheelChoices();
+
+    function getWheelChoices() {
+      const seen = new Set();
+      return wheelChoicesInput.value
+        .split(/\r?\n/)
+        .map((place) => place.trim())
+        .filter((place) => {
+          const key = place.toLowerCase();
+          if (!place || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    function drawPlaceWheel(places) {
+      if (!wheelContext) return;
+
+      const center = 210;
+      const radius = 204;
+      const colors = [
+        ["#318b89", "#ffffff"],
+        ["#f1d78f", "#364b38"],
+        ["#72aaa2", "#ffffff"],
+        ["#d98672", "#ffffff"],
+        ["#7891b4", "#ffffff"],
+        ["#b89bc9", "#ffffff"],
+        ["#b7c98b", "#364b38"],
+        ["#e6ad62", "#364b38"]
+      ];
+
+      wheelContext.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+      if (places.length) {
+        const sliceAngle = (Math.PI * 2) / places.length;
+        places.forEach((place, index) => {
+          const startAngle = -Math.PI / 2 + index * sliceAngle;
+          const endAngle = startAngle + sliceAngle;
+          const middleAngle = startAngle + sliceAngle / 2;
+          const [background, foreground] = colors[index % colors.length];
+
+          wheelContext.beginPath();
+          wheelContext.moveTo(center, center);
+          wheelContext.arc(center, center, radius, startAngle, endAngle);
+          wheelContext.closePath();
+          wheelContext.fillStyle = background;
+          wheelContext.fill();
+          wheelContext.strokeStyle = "#ffffff";
+          wheelContext.lineWidth = 3;
+          wheelContext.stroke();
+
+          wheelContext.save();
+          wheelContext.translate(center, center);
+          wheelContext.rotate(middleAngle);
+          wheelContext.translate(radius * .63, 0);
+          if (middleAngle > Math.PI / 2 && middleAngle < Math.PI * 1.5) {
+            wheelContext.rotate(Math.PI);
+          }
+          wheelContext.fillStyle = foreground;
+          wheelContext.font = `700 ${Math.max(10, Math.min(14, 220 / places.length))}px "Segoe UI", sans-serif`;
+          wheelContext.textAlign = "center";
+          wheelContext.textBaseline = "middle";
+          const label = place.length > 18 ? `${place.slice(0, 17)}…` : place;
+          wheelContext.fillText(label, 0, 0, radius * .58);
+          wheelContext.restore();
+        });
+      }
+
+      wheelContext.beginPath();
+      wheelContext.arc(center, center, 26, 0, Math.PI * 2);
+      wheelContext.fillStyle = "#ffffff";
+      wheelContext.fill();
+      wheelContext.strokeStyle = "#318b89";
+      wheelContext.lineWidth = 4;
+      wheelContext.stroke();
+      wheelContext.fillStyle = "#226e72";
+      wheelContext.font = "700 11px 'Segoe UI', sans-serif";
+      wheelContext.textAlign = "center";
+      wheelContext.textBaseline = "middle";
+      wheelContext.fillText("SPIN", center, center);
+    }
+
+    function updateWheelChoices() {
+      const places = getWheelChoices();
+      selectedWheelPlace = "";
+      wheelUseButton.hidden = true;
+      wheelUseButton.disabled = true;
+      wheelHint.dataset.state = "";
+
+      if (places.length < 2) {
+        wheelHint.textContent = "Add at least two places to spin.";
+        wheelSpinButton.disabled = true;
+      } else if (places.length > 20) {
+        wheelHint.dataset.state = "error";
+        wheelHint.textContent = "Keep the wheel to 20 places or fewer.";
+        wheelSpinButton.disabled = true;
+      } else if (!wheelContext) {
+        wheelHint.dataset.state = "error";
+        wheelHint.textContent = "This browser can’t draw the place wheel.";
+        wheelSpinButton.disabled = true;
+      } else {
+        wheelHint.textContent = `${places.length} places ready to spin.`;
+        wheelSpinButton.disabled = false;
+      }
+
+      drawPlaceWheel(places.slice(0, 20));
+    }
+
+    wheelTrigger.addEventListener("click", () => {
+      wheelResult.textContent = "Spin to discover your hangout spot!";
+      updateWheelChoices();
+      wheelDialog.showModal();
+    });
+
+    wheelChoicesInput.addEventListener("input", () => {
+      wheelResult.textContent = "Edit your list, then give it a spin!";
+      updateWheelChoices();
+    });
+
+    document.querySelector("#close-place-wheel").addEventListener("click", () => {
+      wheelDialog.close();
+    });
+
+    wheelDialog.addEventListener("close", () => {
+      wheelTrigger.focus({ preventScroll: true });
+    });
+
+    wheelSpinButton.addEventListener("click", () => {
+      const places = getWheelChoices();
+      if (places.length < 2 || places.length > 20 || !wheelContext || wheelSpinning) {
+        updateWheelChoices();
+        return;
+      }
+
+      const selectedIndex = Math.floor(Math.random() * places.length);
+      const sliceDegrees = 360 / places.length;
+      const targetAngle = ((360 - (selectedIndex + .5) * sliceDegrees) % 360 + 360) % 360;
+      const currentAngle = ((wheelRotation % 360) + 360) % 360;
+      const extraAngle = (targetAngle - currentAngle + 360) % 360;
+      wheelRotation += 5 * 360 + extraAngle;
+
+      selectedWheelPlace = "";
+      wheelSpinning = true;
+      wheelChoicesInput.disabled = true;
+      wheelSpinButton.disabled = true;
+      wheelUseButton.hidden = true;
+      wheelResult.textContent = "Spinning…";
+      wheelCanvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+      let finished = false;
+      const finishSpin = () => {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(wheelFinishTimer);
+        wheelSpinning = false;
+        wheelChoicesInput.disabled = false;
+        wheelSpinButton.disabled = false;
+        selectedWheelPlace = places[selectedIndex];
+        wheelResult.textContent = `The wheel picked ${selectedWheelPlace}!`;
+        wheelUseButton.hidden = false;
+        wheelUseButton.disabled = false;
+      };
+
+      wheelCanvas.addEventListener("transitionend", finishSpin, { once: true });
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      wheelFinishTimer = window.setTimeout(finishSpin, reducedMotion ? 100 : 4700);
+    });
+
+    wheelUseButton.addEventListener("click", () => {
+      if (!selectedWheelPlace) return;
+
+      const matchingOption = Array.from(locationPicker.options).find((option) =>
+        option.value &&
+        option.value !== "custom" &&
+        option.value.toLowerCase() === selectedWheelPlace.toLowerCase()
+      );
+      if (matchingOption) {
+        locationPicker.value = matchingOption.value;
+        customLocationInput.value = "";
+      } else {
+        locationPicker.value = "custom";
+        customLocationInput.value = selectedWheelPlace;
+      }
+      locationPicker.dispatchEvent(new Event("change", { bubbles: true }));
+      wheelDialog.close();
+      locationPicker.focus({ preventScroll: true });
+    });
 
     locationPicker.addEventListener("change", () => {
       const isCustomLocation = locationPicker.value === "custom";
@@ -766,7 +1196,7 @@
       downloadStatus.dataset.state = "";
       emailButton.hidden = false;
       emailButton.disabled = false;
-      emailButton.textContent = "Email date details";
+      emailButton.textContent = "Send our hangout plan to my inbox 💌";
       showScreen(certificateScreen);
     });
 
@@ -776,7 +1206,7 @@
       dateHint.textContent = "";
       emailButton.hidden = true;
       emailButton.disabled = false;
-      emailButton.textContent = "Try email again";
+      emailButton.textContent = "Try sending the plan again";
       showScreen(dateScreen);
     });
 
@@ -818,7 +1248,7 @@
       activeEmailRequest = true;
       emailButton.hidden = true;
       emailButton.disabled = true;
-      emailButton.textContent = "Sending…";
+      emailButton.textContent = "Sending your plan…";
       emailStatus.dataset.state = "";
       emailStatus.textContent = "Sending the date details…";
 
@@ -839,7 +1269,7 @@
         emailStatus.textContent = "Couldn’t send the email. Check your connection and EmailJS settings, then try again.";
         emailButton.hidden = false;
         emailButton.disabled = false;
-        emailButton.textContent = "Try email again";
+        emailButton.textContent = "Try sending the plan again";
         return;
       } finally {
         activeEmailRequest = false;
