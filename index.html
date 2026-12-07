@@ -122,13 +122,19 @@
     }
 
     .button {
+      display: inline-flex;
       min-height: 52px;
       padding: 0 27px;
       border: 0;
       border-radius: 999px;
+      align-items: center;
+      justify-content: center;
       font-weight: 750;
+      text-decoration: none;
       transition: transform .24s ease, box-shadow .2s ease, background .2s ease;
     }
+
+    .button[hidden] { display: none; }
 
     .button:focus-visible, input:focus-visible {
       outline: 3px solid #397f89;
@@ -360,6 +366,44 @@
     .email-status[data-state="error"] { color: #a64e32; }
     .email-status[data-state="success"] { color: #39745d; }
 
+    .image-save-panel {
+      position: relative;
+      width: min(100%, 560px);
+      margin-top: 12px;
+      padding: 18px;
+      border: 1px solid #cbdde1;
+      border-radius: 18px;
+      background: rgba(255,255,255,.94);
+      animation: arrive .25s ease both;
+    }
+
+    .image-save-panel[hidden] { display: none; }
+
+    .image-save-help {
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    .pass-preview {
+      display: block;
+      width: min(100%, 360px);
+      max-height: 240px;
+      margin: 14px auto;
+      border: 1px solid #d6e2e5;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #edf5f7;
+    }
+
+    .image-save-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .button:active { filter: brightness(.97); }
 
     .footer-note {
@@ -382,6 +426,8 @@
       .screen-actions { width: min(100%, 360px); }
       .screen-actions .button { width: 100%; }
       .certificate { min-height: 430px; padding: 54px 25px; border-radius: 22px; }
+      .image-save-actions { flex-direction: column; }
+      .image-save-actions .button { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -448,6 +494,15 @@
         <p class="email-status" id="email-status" role="status" aria-live="polite"></p>
         <p class="email-status" id="download-status" role="status" aria-live="polite"></p>
       </div>
+      <section class="image-save-panel" id="image-save-panel" aria-label="Save or share your pass image" hidden>
+        <p class="image-save-help" id="image-save-help">Your PNG is ready. Choose how you’d like to save it.</p>
+        <img class="pass-preview" id="pass-preview" alt="Preview of your friend hangout pass">
+        <div class="image-save-actions">
+          <button class="button email-button" id="share-image-button" type="button" hidden>Share / save to Photos</button>
+          <a class="button download-button" id="download-image-link" download>Download PNG</a>
+          <a class="button back-button" id="open-image-link" target="_blank" rel="noopener">Open image</a>
+        </div>
+      </section>
       <p class="footer-note">Good hangs. Great memories. Zero awkwardness.</p>
     </section>
   </main>
@@ -471,10 +526,18 @@
     const emailStatus = document.querySelector("#email-status");
     const downloadButton = document.querySelector("#download-button");
     const downloadStatus = document.querySelector("#download-status");
+    const imageSavePanel = document.querySelector("#image-save-panel");
+    const imageSaveHelp = document.querySelector("#image-save-help");
+    const passPreview = document.querySelector("#pass-preview");
+    const shareImageButton = document.querySelector("#share-image-button");
+    const downloadImageLink = document.querySelector("#download-image-link");
+    const openImageLink = document.querySelector("#open-image-link");
     const hint = document.querySelector("#hint");
     let noCount = 0;
     let activeEmailRequest = false;
     let lastSentKey = "";
+    let passImageFile = null;
+    let passImageUrl = "";
 
     const showScreen = (screen) => {
       [inviteScreen, dateScreen, certificateScreen].forEach((item) => {
@@ -723,15 +786,54 @@
           return;
         }
 
-        const imageUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = imageUrl;
-        link.download = `friend-hangout-pass-${datePicker.value}.png`;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+        const fileName = `friend-hangout-pass-${datePicker.value}.png`;
+        if (passImageUrl) URL.revokeObjectURL(passImageUrl);
+        passImageUrl = URL.createObjectURL(blob);
+        passImageFile = typeof File === "function" ? new File([blob], fileName, { type: "image/png" }) : null;
+        passPreview.src = passImageUrl;
+        downloadImageLink.href = passImageUrl;
+        downloadImageLink.download = fileName;
+        openImageLink.href = passImageUrl;
+
+        const canShareImage = passImageFile &&
+          typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [passImageFile] });
+        const hasDesktopPointer = navigator.maxTouchPoints === 0 && matchMedia("(pointer: fine)").matches;
+        shareImageButton.hidden = !canShareImage;
+        imageSaveHelp.textContent = canShareImage
+          ? "On your phone, tap Share / save to Photos and choose where to save the PNG. You can also download or open it below."
+          : "Your PNG is ready. On a phone, use Download PNG or open the image and save it from your browser.";
+        imageSavePanel.hidden = false;
         downloadStatus.dataset.state = "success";
-        downloadStatus.textContent = "PNG saved. Check your device’s downloads.";
+        downloadStatus.textContent = hasDesktopPointer
+          ? "Starting the PNG download. If it doesn’t appear, use Download PNG below."
+          : "PNG ready. Use the options below to save it to your device.";
+        if (hasDesktopPointer) downloadImageLink.click();
+        imageSavePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, "image/png");
+    });
+
+    shareImageButton.addEventListener("click", async () => {
+      if (!passImageFile || typeof navigator.share !== "function") {
+        downloadStatus.dataset.state = "error";
+        downloadStatus.textContent = "Image sharing isn’t available here. Use Download PNG or Open image instead.";
+        return;
+      }
+
+      try {
+        await navigator.share({ files: [passImageFile], title: "Friend Hangout Pass" });
+        downloadStatus.dataset.state = "success";
+        downloadStatus.textContent = "Choose Save Image, Photos, or Files in the share menu.";
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          downloadStatus.textContent = "Sharing cancelled. Your PNG is still ready below.";
+          return;
+        }
+        console.error("Could not share the pass image:", error);
+        downloadStatus.dataset.state = "error";
+        downloadStatus.textContent = "Couldn’t open sharing. Use Download PNG or Open image instead.";
+      }
     });
   </script>
 </body>
