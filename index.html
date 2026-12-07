@@ -38,6 +38,7 @@
     .page {
       width: 100%;
       min-height: 100vh;
+      min-height: 100dvh;
       position: relative;
     }
 
@@ -48,6 +49,7 @@
       width: 100%;
       min-height: 100vh;
       min-height: 100svh;
+      min-height: 100dvh;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -214,27 +216,6 @@
       color: var(--muted);
       font-size: .76rem;
       line-height: 1.45;
-    }
-
-    .auto-send-option {
-      position: relative;
-      display: flex;
-      width: min(100%, 420px);
-      align-items: flex-start;
-      gap: 10px;
-      margin: 14px auto 0;
-      color: #526371;
-      font-size: .9rem;
-      line-height: 1.5;
-      text-align: left;
-    }
-
-    .auto-send-option input {
-      width: 18px;
-      height: 18px;
-      flex: 0 0 auto;
-      margin: 2px 0 0;
-      accent-color: var(--teal);
     }
 
     .screen-actions {
@@ -459,18 +440,14 @@
     <section class="screen card date-screen" id="date-screen" aria-labelledby="date-title" hidden>
       <p class="step-label">Pick a day · 02 / 03</p>
       <h2 class="screen-title" id="date-title" tabindex="-1">Let’s plan a hangout</h2>
-      <p class="screen-description">Choose a day for your friendly adventure. Add your email if you’d like the date details sent to you.</p>
+      <p class="screen-description">Choose a day and add your email if you’d like the date details sent. You can make your pass either way.</p>
       <label class="field-label" for="date-picker">Hangout date</label>
       <input class="date-input" id="date-picker" type="date" required>
       <div class="email-field">
-        <label class="field-label" for="recipient-email">Email date details to yourself (optional)</label>
+        <label class="field-label" for="recipient-email">Your email (optional)</label>
         <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
-        <p class="privacy-note">Email includes the date details only. Save the PNG separately from the pass screen.</p>
+        <p class="privacy-note">We’ll only email the date details if you choose to send them. The PNG can be saved separately.</p>
       </div>
-      <label class="auto-send-option" for="auto-send">
-        <input id="auto-send" type="checkbox">
-        <span>Automatically email me the date details when my pass is ready.</span>
-      </label>
       <p class="validation-hint" id="date-hint" aria-live="polite"></p>
       <div class="screen-actions">
         <button class="button back-button" id="back-to-invite" type="button">← Back</button>
@@ -489,7 +466,7 @@
       </section>
       <div class="screen-actions">
         <button class="button back-button" id="back-to-date" type="button">← Change date</button>
-        <button class="button email-button" id="email-button" type="button">Email me date details</button>
+        <button class="button email-button" id="email-button" type="button">Email date details</button>
         <button class="button download-button" id="download-button" type="button">Save pass as PNG</button>
         <p class="email-status" id="email-status" role="status" aria-live="polite"></p>
         <p class="email-status" id="download-status" role="status" aria-live="polite"></p>
@@ -519,7 +496,6 @@
     const certificateScreen = document.querySelector("#certificate-screen");
     const datePicker = document.querySelector("#date-picker");
     const recipientEmail = document.querySelector("#recipient-email");
-    const autoSend = document.querySelector("#auto-send");
     const dateHint = document.querySelector("#date-hint");
     const certificateDate = document.querySelector("#certificate-date");
     const emailButton = document.querySelector("#email-button");
@@ -578,19 +554,6 @@
         return;
       }
 
-      const emailValue = recipientEmail.value.trim();
-      if (emailValue && !recipientEmail.validity.valid) {
-        dateHint.textContent = "Enter a valid email address, or leave the email field blank.";
-        recipientEmail.focus({ preventScroll: true });
-        return;
-      }
-
-      if (autoSend.checked && (!emailValue || !recipientEmail.validity.valid)) {
-        dateHint.textContent = "Enter your email to turn on automatic sending.";
-        recipientEmail.focus({ preventScroll: true });
-        return;
-      }
-
       const chosenDate = new Date(`${datePicker.value}T12:00:00`);
       certificateDate.textContent = new Intl.DateTimeFormat(undefined, {
         weekday: "long",
@@ -603,23 +566,19 @@
       emailStatus.dataset.state = "";
       downloadStatus.textContent = "";
       downloadStatus.dataset.state = "";
+      emailButton.hidden = false;
       emailButton.disabled = false;
-      emailButton.textContent = "Email me date details";
+      emailButton.textContent = "Email date details";
       showScreen(certificateScreen);
-
-      if (autoSend.checked) {
-        void sendPassEmail(true);
-      } else if (getEmailKey() === lastSentKey) {
-        setAlreadySentMessage();
-      }
     });
 
     document.querySelector("#back-to-date").addEventListener("click", () => {
       emailStatus.textContent = "";
       emailStatus.dataset.state = "";
       dateHint.textContent = "";
+      emailButton.hidden = true;
       emailButton.disabled = false;
-      emailButton.textContent = "Email me date details";
+      emailButton.textContent = "Try email again";
       showScreen(dateScreen);
     });
 
@@ -628,16 +587,16 @@
     }
 
     function setAlreadySentMessage() {
+      emailButton.hidden = true;
       emailButton.disabled = true;
-      emailButton.textContent = "Already emailed";
       emailStatus.dataset.state = "success";
       emailStatus.textContent = "This hangout pass was already sent to that email address.";
     }
 
-    async function sendPassEmail(automatic) {
+    async function sendPassEmail() {
       const emailValue = recipientEmail.value.trim();
       if (!emailValue || !recipientEmail.validity.valid) {
-        dateHint.textContent = "Enter a valid email address to receive your pass.";
+        dateHint.textContent = "Add a valid email address if you’d like the date details emailed.";
         showScreen(dateScreen);
         recipientEmail.focus({ preventScroll: true });
         return;
@@ -646,6 +605,8 @@
       if (!window.emailjs) {
         emailStatus.dataset.state = "error";
         emailStatus.textContent = "The email service didn’t load. Check your internet connection and try again.";
+        emailButton.hidden = false;
+        emailButton.disabled = false;
         return;
       }
 
@@ -657,10 +618,11 @@
       if (activeEmailRequest) return;
 
       activeEmailRequest = true;
+      emailButton.hidden = true;
       emailButton.disabled = true;
       emailButton.textContent = "Sending…";
       emailStatus.dataset.state = "";
-      emailStatus.textContent = automatic ? "Sending the date details to your email…" : "Sending the date details…";
+      emailStatus.textContent = "Sending the date details…";
 
       try {
         await window.emailjs.send(
@@ -671,14 +633,15 @@
         );
         lastSentKey = emailKey;
         emailStatus.dataset.state = "success";
-        emailStatus.textContent = "Date details sent! Check your inbox.";
-        emailButton.textContent = "Details sent ✓";
+        emailStatus.textContent = "Yay! Date details sent — thanks for making this plan official! Check your inbox. 💌";
+        emailButton.hidden = true;
       } catch (error) {
         console.error("EmailJS send failed:", error);
         emailStatus.dataset.state = "error";
         emailStatus.textContent = "Couldn’t send the email. Check your connection and EmailJS settings, then try again.";
+        emailButton.hidden = false;
         emailButton.disabled = false;
-        emailButton.textContent = "Try sending details again";
+        emailButton.textContent = "Try email again";
       } finally {
         activeEmailRequest = false;
       }
