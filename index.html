@@ -760,7 +760,7 @@
     <section class="screen card date-screen" id="date-screen" aria-labelledby="date-title" hidden>
       <p class="step-label">Pick a day · 02 / 03</p>
       <h2 class="screen-title" id="date-title" tabindex="-1">Let’s plan a hangout</h2>
-      <p class="screen-description">Choose a day and add your email if you’d like the date details sent. You can make your pass either way.</p>
+      <p class="screen-description">Choose a date, meet-up spot, your name, and a valid email address to make your pass. You can send the details from the pass screen.</p>
       <label class="field-label" for="date-picker">Hangout date</label>
       <input class="date-input" id="date-picker" type="date" required>
       <label class="field-label location-label" for="location-picker">Where should we meet?</label>
@@ -796,9 +796,14 @@
       <a class="maps-link" href="https://www.google.com/maps/search/restaurants+in+Tabuk+City,+Kalinga,+Philippines/" target="_blank" rel="noopener noreferrer">Browse or check current listings on Google Maps ↗</a>
       <button class="wheel-trigger" id="open-place-wheel" type="button">Can't decide? Spin the place wheel 🎡</button>
       <div class="email-field">
-        <label class="field-label" for="recipient-email">Your email (optional)</label>
-        <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
-        <p class="privacy-note">We’ll only email the date details if you choose to send them. The PNG can be saved separately.</p>
+        <label class="field-label" for="sender-name">Your name (required)</label>
+        <input class="date-input" id="sender-name" type="text" autocomplete="name" maxlength="60" pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[\x20'\u2019\x2D][A-Za-zÀ-ÖØ-öø-ÿ]+)*" title="Use letters only. Spaces, hyphens, and apostrophes are okay." required>
+        <p class="privacy-note">Use letters only; spaces, hyphens, and apostrophes are okay.</p>
+      </div>
+      <div class="email-field">
+        <label class="field-label" for="recipient-email">Your email address (required)</label>
+        <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <p class="privacy-note">A valid email is needed to make the pass. Your name and plan are emailed only if you choose to send them.</p>
       </div>
       <p class="validation-hint" id="date-hint" aria-live="polite"></p>
       <div class="screen-actions">
@@ -894,6 +899,7 @@
     const locationPicker = document.querySelector("#location-picker");
     const customLocationField = document.querySelector("#custom-location-field");
     const customLocationInput = document.querySelector("#custom-location");
+    const senderNameInput = document.querySelector("#sender-name");
     const recipientEmail = document.querySelector("#recipient-email");
     const dateHint = document.querySelector("#date-hint");
     const certificateDate = document.querySelector("#certificate-date");
@@ -1181,6 +1187,22 @@
         return;
       }
 
+      const senderName = senderNameInput.value.trim();
+      senderNameInput.value = senderName;
+      if (!senderName || !senderNameInput.validity.valid) {
+        dateHint.textContent = "Enter your name using letters only. Spaces, hyphens, and apostrophes are okay.";
+        senderNameInput.focus({ preventScroll: true });
+        return;
+      }
+
+      const emailValue = recipientEmail.value.trim();
+      recipientEmail.value = emailValue;
+      if (!emailValue || !recipientEmail.validity.valid) {
+        dateHint.textContent = "Enter a valid email address to make your hangout pass.";
+        recipientEmail.focus({ preventScroll: true });
+        return;
+      }
+
       const chosenDate = new Date(`${datePicker.value}T12:00:00`);
       certificateDate.textContent = new Intl.DateTimeFormat(undefined, {
         weekday: "long",
@@ -1211,7 +1233,7 @@
     });
 
     function getEmailKey() {
-      return `${datePicker.value}|${certificateLocation.textContent}|${recipientEmail.value.trim().toLowerCase()}`;
+      return `${datePicker.value}|${certificateLocation.textContent}|${senderNameInput.value.trim().toLowerCase()}|${recipientEmail.value.trim().toLowerCase()}`;
     }
 
     function setAlreadySentMessage() {
@@ -1224,7 +1246,7 @@
     async function sendPassEmail() {
       const emailValue = recipientEmail.value.trim();
       if (!emailValue || !recipientEmail.validity.valid) {
-        dateHint.textContent = "Add a valid email address if you’d like the date details emailed.";
+        dateHint.textContent = "Enter a valid email address before sending the plan.";
         showScreen(dateScreen);
         recipientEmail.focus({ preventScroll: true });
         return;
@@ -1253,12 +1275,14 @@
       emailStatus.textContent = "Sending the date details…";
 
       try {
+        const senderName = senderNameInput.value.trim();
         await window.emailjs.send(
           emailServiceId,
           emailTemplateId,
           {
-            date: `${certificateDate.textContent}\nMeet-up spot: ${certificateLocation.textContent}`,
+            date: `Sent by: ${senderName}\n${certificateDate.textContent}\nMeet-up spot: ${certificateLocation.textContent}`,
             location: certificateLocation.textContent,
+            sender_name: senderName,
             to_email: emailValue
           },
           { publicKey: emailPublicKey }
