@@ -413,17 +413,17 @@
     <section class="screen card date-screen" id="date-screen" aria-labelledby="date-title" hidden>
       <p class="step-label">Pick a day · 02 / 03</p>
       <h2 class="screen-title" id="date-title" tabindex="-1">Let’s plan a hangout</h2>
-      <p class="screen-description">Choose a day for your friendly adventure. Add your email if you’d like a copy of the hangout pass.</p>
+      <p class="screen-description">Choose a day for your friendly adventure. Add your email if you’d like the date details sent to you.</p>
       <label class="field-label" for="date-picker">Hangout date</label>
       <input class="date-input" id="date-picker" type="date" required>
       <div class="email-field">
-        <label class="field-label" for="recipient-email">Email a copy to yourself (optional)</label>
+        <label class="field-label" for="recipient-email">Email date details to yourself (optional)</label>
         <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
-        <p class="privacy-note">Only used to send your hangout pass. It isn’t saved by this page.</p>
+        <p class="privacy-note">Email includes the date details only. Save the PNG separately from the pass screen.</p>
       </div>
       <label class="auto-send-option" for="auto-send">
         <input id="auto-send" type="checkbox">
-        <span>Email me automatically when my pass is ready.</span>
+        <span>Automatically email me the date details when my pass is ready.</span>
       </label>
       <p class="validation-hint" id="date-hint" aria-live="polite"></p>
       <div class="screen-actions">
@@ -443,7 +443,7 @@
       </section>
       <div class="screen-actions">
         <button class="button back-button" id="back-to-date" type="button">← Change date</button>
-        <button class="button email-button" id="email-button" type="button">Email me a copy</button>
+        <button class="button email-button" id="email-button" type="button">Email me date details</button>
         <button class="button download-button" id="download-button" type="button">Save pass as PNG</button>
         <p class="email-status" id="email-status" role="status" aria-live="polite"></p>
         <p class="email-status" id="download-status" role="status" aria-live="polite"></p>
@@ -541,7 +541,7 @@
       downloadStatus.textContent = "";
       downloadStatus.dataset.state = "";
       emailButton.disabled = false;
-      emailButton.textContent = "Email me a copy";
+      emailButton.textContent = "Email me date details";
       showScreen(certificateScreen);
 
       if (autoSend.checked) {
@@ -556,7 +556,7 @@
       emailStatus.dataset.state = "";
       dateHint.textContent = "";
       emailButton.disabled = false;
-      emailButton.textContent = "Email me a copy";
+      emailButton.textContent = "Email me date details";
       showScreen(dateScreen);
     });
 
@@ -593,40 +593,29 @@
       }
       if (activeEmailRequest) return;
 
-      const canvas = createPassCanvas();
-      if (!canvas) {
-        emailStatus.dataset.state = "error";
-        emailStatus.textContent = "This browser couldn’t create the pass image to email.";
-        return;
-      }
-
       activeEmailRequest = true;
       emailButton.disabled = true;
       emailButton.textContent = "Sending…";
       emailStatus.dataset.state = "";
-      emailStatus.textContent = automatic ? "Sending your pass image to your email…" : "Sending your pass image…";
+      emailStatus.textContent = automatic ? "Sending the date details to your email…" : "Sending the date details…";
 
       try {
         await window.emailjs.send(
           emailServiceId,
           emailTemplateId,
-          {
-            date: certificateDate.textContent,
-            to_email: emailValue,
-            content: canvas.toDataURL("image/png")
-          },
+          { date: certificateDate.textContent, to_email: emailValue },
           { publicKey: emailPublicKey }
         );
         lastSentKey = emailKey;
         emailStatus.dataset.state = "success";
-        emailStatus.textContent = "Hangout pass image sent! Check your inbox.";
-        emailButton.textContent = "Sent to you ✓";
+        emailStatus.textContent = "Date details sent! Check your inbox.";
+        emailButton.textContent = "Details sent ✓";
       } catch (error) {
         console.error("EmailJS send failed:", error);
         emailStatus.dataset.state = "error";
         emailStatus.textContent = "Couldn’t send the email. Check your connection and EmailJS settings, then try again.";
         emailButton.disabled = false;
-        emailButton.textContent = "Try sending again";
+        emailButton.textContent = "Try sending details again";
       } finally {
         activeEmailRequest = false;
       }
