@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf5f7">
+  <title>Libre Mo Ako? — Friend Hangout Pass</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #243746;
+      --muted: #637789;
+      --teal: #318b89;
+      --teal-dark: #226e72;
+      --sky: #edf5f7;
+      --paper: #ffffff;
+      --sunshine: #e8b95b;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 12%, #dceef2 0, transparent 32%),
+        radial-gradient(ellipse at 92% 88%, #f9edcf 0, transparent 28%),
+        var(--sky);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 5vw, 72px);
+      background: rgba(255, 255, 255, .76);
+      text-align: center;
+    }
+
+    .card::before, .card::after {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border: 1px solid rgba(49, 139, 137, .13);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .card::before { top: -150px; left: -125px; }
+    .card::after { right: -135px; bottom: -155px; }
+
+    .screen[hidden] { display: none; }
+    .screen { animation: arrive .35s ease both; }
+
+    .step-label {
+      position: relative;
+      margin: 0 0 22px;
+      color: var(--teal-dark);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .screen-title {
+      margin: 0;
+      font: 600 clamp(2.1rem, 6vw, 4rem) Georgia, "Times New Roman", serif;
+      letter-spacing: -.035em;
+      line-height: 1.1;
+    }
+
+    .buddy-icon {
+      position: relative;
+      display: grid;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      place-items: center;
+      border-radius: 24px;
+      color: #fff;
+      background: linear-gradient(145deg, #62aaa4, #318b89);
+      box-shadow: 0 10px 24px rgba(49, 139, 137, .2);
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      position: relative;
+      max-width: 560px;
+      margin: 18px auto 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      line-height: 1.7;
+    }
+
+    .actions {
+      min-height: 86px;
+      margin: 31px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .button {
+      min-height: 52px;
+      padding: 0 27px;
+      border: 0;
+      border-radius: 999px;
+      font-weight: 750;
+      transition: transform .24s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .button:focus-visible, input:focus-visible {
+      outline: 3px solid #397f89;
+      outline-offset: 4px;
+    }
+
+    .button-yes {
+      z-index: 1;
+      color: #fff;
+      background: var(--teal);
+      box-shadow: 0 8px 18px rgba(49, 139, 137, .2);
+      transform: scale(var(--yes-scale, 1));
+      transform-origin: center;
+    }
+
+    .button-yes:hover {
+      background: var(--teal-dark);
+      box-shadow: 0 10px 24px rgba(49, 139, 137, .28);
+    }
+
+    .button-no {
+      color: #526371;
+      background: #eaf0f2;
+      transform: scale(var(--no-scale, 1));
+    }
+
+    .button-no:hover { background: #dce7ea; }
+
+    .hint {
+      min-height: 21px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .screen-description {
+      position: relative;
+      max-width: 560px;
+      margin: 13px auto 26px;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.65;
+    }
+
+    .date-input {
+      width: min(100%, 310px);
+      min-height: 56px;
+      padding: 0 16px;
+      border: 1px solid #cbdde1;
+      border-radius: 14px;
+      color: var(--ink);
+      background: white;
+      font-size: 1.05rem;
+    }
+
+    .field-label {
+      display: block;
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .email-field {
+      position: relative;
+      width: min(100%, 370px);
+      margin-top: 21px;
+      text-align: left;
+    }
+
+    .email-field .date-input { width: 100%; }
+
+    .privacy-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+
+    .auto-send-option {
+      position: relative;
+      display: flex;
+      width: min(100%, 420px);
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px auto 0;
+      color: #526371;
+      font-size: .9rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .auto-send-option input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      margin: 2px 0 0;
+      accent-color: var(--teal);
+    }
+
+    .screen-actions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: min(100%, 850px);
+      margin-top: 24px;
+    }
+
+    .back-button {
+      color: #526371;
+      background: #eaf0f2;
+    }
+
+    .back-button:hover { background: #dce7ea; }
+
+    .validation-hint {
+      position: relative;
+      min-height: 21px;
+      margin: 10px 0 0;
+      color: #a64e32;
+      font-size: .85rem;
+    }
+
+    .certificate {
+      position: relative;
+      display: flex;
+      width: min(100%, 1080px);
+      min-height: clamp(360px, 58vh, 640px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      padding: clamp(34px, 7vw, 90px) clamp(22px, 5vw, 70px);
+      border: 2px solid rgba(49, 139, 137, .72);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(244, 250, 247, .95), transparent 62%),
+        var(--paper);
+      box-shadow: 0 16px 42px rgba(36, 70, 79, .1), inset 0 0 0 8px #fff, inset 0 0 0 10px rgba(232, 185, 91, .55);
+    }
+
+    .certificate::before {
+      position: absolute;
+      inset: 17px;
+      border: 1px dashed rgba(49, 139, 137, .42);
+      border-radius: 17px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .cert-kicker, .cert-title, .cert-copy, .cert-date, .seal {
+      position: relative;
+    }
+
+    .cert-kicker {
+      margin: 0;
+      color: #ad7b21;
+      font-size: .63rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .cert-title {
+      margin: 16px 0;
+      color: #243f4c;
+      font: 600 clamp(1.8rem, 5vw, 3rem) Georgia, "Times New Roman", serif;
+    }
+
+    .cert-copy {
+      max-width: 640px;
+      margin: 0 auto;
+      color: #637789;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(.98rem, 2vw, 1.2rem);
+      line-height: 1.65;
+    }
+
+    .cert-date {
+      margin: 24px 0 0;
+      color: var(--teal-dark);
+      font: 600 clamp(1.2rem, 3vw, 1.8rem) Georgia, "Times New Roman", serif;
+    }
+
+    .seal {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      margin: 28px auto 0;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,.88);
+      border-radius: 50%;
+      color: white;
+      background: var(--teal);
+      box-shadow: 0 0 0 2px var(--teal), 0 0 0 7px rgba(232,185,91,.58);
+      font-size: 1.6rem;
+    }
+
+    .download-button {
+      color: #364b38;
+      background: #f1d78f;
+    }
+
+    .download-button:hover { background: #e7c56e; }
+
+    .email-button {
+      color: #fff;
+      background: #557c70;
+      box-shadow: 0 8px 18px rgba(67, 110, 94, .18);
+    }
+
+    .email-button:hover { background: #42685c; }
+    .email-button:disabled { cursor: wait; opacity: .7; }
+
+    .email-status {
+      position: relative;
+      min-height: 21px;
+      margin: 0;
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .email-status[data-state="error"] { color: #a64e32; }
+    .email-status[data-state="success"] { color: #39745d; }
+
+    .button:active { filter: brightness(.97); }
+
+    .footer-note {
+      position: relative;
+      margin: 18px 0 0;
+      color: #718392;
+      font-size: .76rem;
+      text-align: center;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 24px 18px; }
+      .actions { gap: 10px; }
+      .button { padding: 0 22px; }
+      .screen-actions { width: min(100%, 360px); }
+      .screen-actions .button { width: 100%; }
+      .certificate { min-height: 430px; padding: 54px 25px; border-radius: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="screen card invite-screen" id="invite-screen" aria-labelledby="question">
+      <p class="step-label">A friend asked a favor · 01 / 03</p>
+      <div class="buddy-icon" aria-hidden="true">☕</div>
+      <h1 class="screen-title" id="question" tabindex="-1">Libre mo ako?</h1>
+      <p class="subtitle">Treat your buddy to a day out? Pick a date and turn a simple favor into a fun hangout.</p>
+      <div class="actions">
+        <button class="button button-yes" id="yes-button" type="button">Sure, let’s go!</button>
+        <button class="button button-no" id="no-button" type="button">Maybe not</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <p class="footer-note">Good friends. Good plans. Your treat.</p>
+    </section>
+
+    <section class="screen card date-screen" id="date-screen" aria-labelledby="date-title" hidden>
+      <p class="step-label">Pick a day · 02 / 03</p>
+      <h2 class="screen-title" id="date-title" tabindex="-1">Let’s plan a hangout</h2>
+      <p class="screen-description">Choose a day for your friendly adventure. Add your email if you’d like a copy of the hangout pass.</p>
+      <label class="field-label" for="date-picker">Hangout date</label>
+      <input class="date-input" id="date-picker" type="date" required>
+      <div class="email-field">
+        <label class="field-label" for="recipient-email">Email a copy to yourself (optional)</label>
+        <input class="date-input" id="recipient-email" type="email" autocomplete="email" placeholder="you@example.com">
+        <p class="privacy-note">Only used to send your hangout pass. It isn’t saved by this page.</p>
+      </div>
+      <label class="auto-send-option" for="auto-send">
+        <input id="auto-send" type="checkbox">
+        <span>Email me automatically when my pass is ready.</span>
+      </label>
+      <p class="validation-hint" id="date-hint" aria-live="polite"></p>
+      <div class="screen-actions">
+        <button class="button back-button" id="back-to-invite" type="button">← Back</button>
+        <button class="button button-yes" id="make-certificate" type="button">Make my hangout pass</button>
+      </div>
+    </section>
+
+    <section class="screen card certificate-screen" id="certificate-screen" aria-labelledby="certificate-title" hidden>
+      <p class="step-label screen-label">Your hangout pass · 03 / 03</p>
+      <section class="certificate" id="certificate" aria-live="polite" aria-label="Friend hangout pass">
+        <p class="cert-kicker">A friendly plan, officially noted</p>
+        <h2 class="screen-title cert-title" id="certificate-title" tabindex="-1">The Official Hangout Pass</h2>
+        <p class="cert-copy">This pass confirms a fun day out with a friend<br>has been planned for</p>
+        <p class="cert-date" id="certificate-date"></p>
+        <div class="seal" aria-label="Friend pass sealed">✦</div>
+      </section>
+      <div class="screen-actions">
+        <button class="button back-button" id="back-to-date" type="button">← Change date</button>
+        <button class="button email-button" id="email-button" type="button">Email me a copy</button>
+        <button class="button download-button" id="download-button" type="button">Save pass as PNG</button>
+        <p class="email-status" id="email-status" role="status" aria-live="polite"></p>
+        <p class="email-status" id="download-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="footer-note">Good hangs. Great memories. Zero awkwardness.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    const emailServiceId = "service_hftoho8";
+    const emailTemplateId = "template_x0m1eyp";
+    const emailPublicKey = "WrSrK3-VhPd9loNih";
+    const yesButton = document.querySelector("#yes-button");
+    const noButton = document.querySelector("#no-button");
+    const inviteScreen = document.querySelector("#invite-screen");
+    const dateScreen = document.querySelector("#date-screen");
+    const certificateScreen = document.querySelector("#certificate-screen");
+    const datePicker = document.querySelector("#date-picker");
+    const recipientEmail = document.querySelector("#recipient-email");
+    const autoSend = document.querySelector("#auto-send");
+    const dateHint = document.querySelector("#date-hint");
+    const certificateDate = document.querySelector("#certificate-date");
+    const emailButton = document.querySelector("#email-button");
+    const emailStatus = document.querySelector("#email-status");
+    const downloadButton = document.querySelector("#download-button");
+    const downloadStatus = document.querySelector("#download-status");
+    const hint = document.querySelector("#hint");
+    let noCount = 0;
+    let activeEmailRequest = false;
+    let lastSentKey = "";
+
+    const showScreen = (screen) => {
+      [inviteScreen, dateScreen, certificateScreen].forEach((item) => {
+        item.hidden = item !== screen;
+      });
+      screen.querySelector(".screen-title").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const localDateString = (date) => {
+      const offset = date.getTimezoneOffset();
+      return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+    };
+
+    datePicker.min = localDateString(new Date());
+
+    yesButton.addEventListener("click", () => {
+      hint.textContent = "";
+      dateHint.textContent = "";
+      showScreen(dateScreen);
+    });
+
+    noButton.addEventListener("click", () => {
+      noCount += 1;
+      yesButton.style.setProperty("--yes-scale", String(Math.min(1 + noCount * 0.18, 3.2)));
+      noButton.style.setProperty("--no-scale", String(Math.max(1 - noCount * 0.12, 0.28)));
+      hint.textContent = noCount === 1 ? "One hangout, one good story. Think about it!" : "That yes is getting easier to spot!";
+    });
+
+    document.querySelector("#back-to-invite").addEventListener("click", () => {
+      showScreen(inviteScreen);
+    });
+
+    document.querySelector("#make-certificate").addEventListener("click", () => {
+      if (!datePicker.value) {
+        dateHint.textContent = "Choose a date first so we can make your pass.";
+        datePicker.focus({ preventScroll: true });
+        return;
+      }
+
+      const emailValue = recipientEmail.value.trim();
+      if (emailValue && !recipientEmail.validity.valid) {
+        dateHint.textContent = "Enter a valid email address, or leave the email field blank.";
+        recipientEmail.focus({ preventScroll: true });
+        return;
+      }
+
+      if (autoSend.checked && (!emailValue || !recipientEmail.validity.valid)) {
+        dateHint.textContent = "Enter your email to turn on automatic sending.";
+        recipientEmail.focus({ preventScroll: true });
+        return;
+      }
+
+      const chosenDate = new Date(`${datePicker.value}T12:00:00`);
+      certificateDate.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      }).format(chosenDate);
+      dateHint.textContent = "";
+      emailStatus.textContent = "";
+      emailStatus.dataset.state = "";
+      downloadStatus.textContent = "";
+      downloadStatus.dataset.state = "";
+      emailButton.disabled = false;
+      emailButton.textContent = "Email me a copy";
+      showScreen(certificateScreen);
+
+      if (autoSend.checked) {
+        void sendPassEmail(true);
+      } else if (getEmailKey() === lastSentKey) {
+        setAlreadySentMessage();
+      }
+    });
+
+    document.querySelector("#back-to-date").addEventListener("click", () => {
+      emailStatus.textContent = "";
+      emailStatus.dataset.state = "";
+      dateHint.textContent = "";
+      emailButton.disabled = false;
+      emailButton.textContent = "Email me a copy";
+      showScreen(dateScreen);
+    });
+
+    function getEmailKey() {
+      return `${datePicker.value}|${recipientEmail.value.trim().toLowerCase()}`;
+    }
+
+    function setAlreadySentMessage() {
+      emailButton.disabled = true;
+      emailButton.textContent = "Already emailed";
+      emailStatus.dataset.state = "success";
+      emailStatus.textContent = "This hangout pass was already sent to that email address.";
+    }
+
+    async function sendPassEmail(automatic) {
+      const emailValue = recipientEmail.value.trim();
+      if (!emailValue || !recipientEmail.validity.valid) {
+        dateHint.textContent = "Enter a valid email address to receive your pass.";
+        showScreen(dateScreen);
+        recipientEmail.focus({ preventScroll: true });
+        return;
+      }
+
+      if (!window.emailjs) {
+        emailStatus.dataset.state = "error";
+        emailStatus.textContent = "The email service didn’t load. Check your internet connection and try again.";
+        return;
+      }
+
+      const emailKey = getEmailKey();
+      if (emailKey === lastSentKey) {
+        setAlreadySentMessage();
+        return;
+      }
+      if (activeEmailRequest) return;
+
+      const canvas = createPassCanvas();
+      if (!canvas) {
+        emailStatus.dataset.state = "error";
+        emailStatus.textContent = "This browser couldn’t create the pass image to email.";
+        return;
+      }
+
+      activeEmailRequest = true;
+      emailButton.disabled = true;
+      emailButton.textContent = "Sending…";
+      emailStatus.dataset.state = "";
+      emailStatus.textContent = automatic ? "Sending your pass image to your email…" : "Sending your pass image…";
+
+      try {
+        await window.emailjs.send(
+          emailServiceId,
+          emailTemplateId,
+          {
+            date: certificateDate.textContent,
+            to_email: emailValue,
+            content: canvas.toDataURL("image/png")
+          },
+          { publicKey: emailPublicKey }
+        );
+        lastSentKey = emailKey;
+        emailStatus.dataset.state = "success";
+        emailStatus.textContent = "Hangout pass image sent! Check your inbox.";
+        emailButton.textContent = "Sent to you ✓";
+      } catch (error) {
+        console.error("EmailJS send failed:", error);
+        emailStatus.dataset.state = "error";
+        emailStatus.textContent = "Couldn’t send the email. Check your connection and EmailJS settings, then try again.";
+        emailButton.disabled = false;
+        emailButton.textContent = "Try sending again";
+      } finally {
+        activeEmailRequest = false;
+      }
+    }
+
+    emailButton.addEventListener("click", () => {
+      void sendPassEmail(false);
+    });
+
+    function roundedRect(context, x, y, width, height, radius) {
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + width, y, x + width, y + height, radius);
+      context.arcTo(x + width, y + height, x, y + height, radius);
+      context.arcTo(x, y + height, x, y, radius);
+      context.arcTo(x, y, x + width, y, radius);
+      context.closePath();
+    }
+
+    function createPassCanvas() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1600;
+      canvas.height = 1100;
+      const context = canvas.getContext("2d");
+
+      if (!context) return null;
+
+      const background = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+      background.addColorStop(0, "#eaf3f6");
+      background.addColorStop(1, "#faf3df");
+      context.fillStyle = background;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      context.fillStyle = "#ffffff";
+      roundedRect(context, 52, 52, 1496, 996, 34);
+      context.fill();
+      context.strokeStyle = "#318b89";
+      context.lineWidth = 5;
+      context.stroke();
+
+      context.strokeStyle = "rgba(49, 139, 137, .48)";
+      context.lineWidth = 2;
+      context.setLineDash([12, 10]);
+      roundedRect(context, 82, 82, 1436, 936, 22);
+      context.stroke();
+      context.setLineDash([]);
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#e8b95b";
+      context.font = "48px Georgia, serif";
+      context.fillText("✦", 170, 170);
+      context.fillText("✦", 1430, 170);
+
+      context.fillStyle = "#ad7b21";
+      context.font = "700 30px 'Segoe UI', sans-serif";
+      context.fillText("A FRIENDLY PLAN, OFFICIALLY NOTED", 800, 255);
+
+      context.fillStyle = "#243f4c";
+      context.font = "600 68px Georgia, serif";
+      context.fillText("THE OFFICIAL HANGOUT PASS", 800, 390);
+
+      context.fillStyle = "#637789";
+      context.font = "32px Georgia, serif";
+      context.fillText("This pass confirms a fun day out with a friend", 800, 500);
+      context.fillText("has been planned for", 800, 548);
+
+      context.fillStyle = "#226e72";
+      context.font = "600 44px Georgia, serif";
+      context.fillText(certificateDate.textContent, 800, 650);
+
+      context.fillStyle = "#e8b95b";
+      context.beginPath();
+      context.arc(800, 810, 76, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#318b89";
+      context.beginPath();
+      context.arc(800, 810, 65, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#ffffff";
+      context.font = "42px Georgia, serif";
+      context.fillText("✦", 800, 810);
+
+      context.fillStyle = "#637789";
+      context.font = "700 24px 'Segoe UI', sans-serif";
+      context.fillText("GOOD HANGS  •  GREAT MEMORIES", 800, 955);
+
+      return canvas;
+    }
+
+    downloadButton.addEventListener("click", () => {
+      const canvas = createPassCanvas();
+      if (!canvas) {
+        downloadStatus.dataset.state = "error";
+        downloadStatus.textContent = "This browser couldn’t create the PNG. Try a newer browser.";
+        return;
+      }
+
+      downloadStatus.dataset.state = "";
+      downloadStatus.textContent = "Preparing your PNG…";
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          downloadStatus.dataset.state = "error";
+          downloadStatus.textContent = "Couldn’t create the image. Please try again.";
+          return;
+        }
+
+        const imageUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = imageUrl;
+        link.download = `friend-hangout-pass-${datePicker.value}.png`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+        downloadStatus.dataset.state = "success";
+        downloadStatus.textContent = "PNG saved. Check your device’s downloads.";
+      }, "image/png");
+    });
+  </script>
+</body>
+</html>
